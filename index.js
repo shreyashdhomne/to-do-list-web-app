@@ -21,19 +21,49 @@ let todoList = [
     }
 ];
 
+function onStatusChanged(checkedId, titleId) {
+    let myCheckedbox = document.getElementById(checkedId);
+    let myTitle = document.getElementById(titleId);
+
+    if (myCheckedbox.checked) {
+        myTitle.style.textDecoration = "line-through";
+    }
+    else {
+        myTitle.style.textDecoration = "none";
+
+    }
+
+}
+
+
+function onDelete(todoId) {
+    let mytodo = document.getElementById(todoId);
+
+    rootEl.removeChild(mytodo);
+
+
+}
+
 
 
 function createAppendTodo(todo) {
 
-    let checkboxId = "checkBox" + todo.id;
+    let checkboxId = "checkBox" + todo.id; //checkbox1 ,checkbox2...
+    let titleId = "title" + todo.id; //title1,title2....
+    let todoId = "todo" + todo.id; //todo1,todo2....
+
     // ----------------------------------------------------------> FOR UI
     let listEl = document.createElement("li");
     listEl.classList.add("list-cont");
+    listEl.id = todoId;
     rootEl.appendChild(listEl);
 
     let checkboxEl = document.createElement("input");
     checkboxEl.type = "checkbox";
     checkboxEl.id = checkboxId;
+    checkboxEl.onclick = function () {
+        onStatusChanged(checkboxId, titleId);
+    }
     listEl.appendChild(checkboxEl);
 
     let labelEl = document.createElement("label");
@@ -43,11 +73,16 @@ function createAppendTodo(todo) {
 
     let titleEl = document.createElement("h4");
     titleEl.textContent = todo.title;
+    titleEl.id = titleId;
     labelEl.appendChild(titleEl);
 
 
     let dltBtnEl = document.createElement("button");
     dltBtnEl.classList.add("dlt-btn");
+
+    dltBtnEl.onclick = function () {
+        onDelete(todoId);
+    }
     labelEl.appendChild(dltBtnEl);
 
     let logoEl = document.createElement("li");
