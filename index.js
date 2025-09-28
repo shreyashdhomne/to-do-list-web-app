@@ -3,25 +3,24 @@ let userInEl = document.getElementById("userIn");
 let msgEl = document.getElementById("msg");
 
 
+function getTodoList() {
+    let localStorageData = localStorage.getItem("myList");
 
-let todoList = [
-    {
-        id: 1,
-        title: "HTML"
-    },
-    {
-        id: 2,
-        title: "CSS"
-    }, {
-        id: 3,
-        title: "JAVASCRIPT"
-    }, {
-        id: 4,
-        title: "BOOTSTRAP"
+    if (localStorageData === null) {
+        return [];
     }
-];
+    else {
+        let parsedData = JSON.parse(localStorageData);
+        return parsedData;
+    }
+}
 
-function onStatusChanged(checkedId, titleId) {
+
+let todoList = getTodoList();
+
+// let todoList = JSON.parse(localStorage.getItem("myList"));
+
+function onStatusChanged(checkedId, titleId, todoId) {
     let myCheckedbox = document.getElementById(checkedId);
     let myTitle = document.getElementById(titleId);
 
@@ -31,6 +30,17 @@ function onStatusChanged(checkedId, titleId) {
     else {
         myTitle.style.textDecoration = "none";
 
+    }
+
+    for (each of todoList) {
+        if (each.id === todoId) {
+            if (each.isChecked === true) {
+                each.isChecked = false;
+            }
+            else {
+                each.isChecked = true;
+            }
+        }
     }
 
 }
@@ -61,9 +71,15 @@ function createAppendTodo(todo) {
     let checkboxEl = document.createElement("input");
     checkboxEl.type = "checkbox";
     checkboxEl.id = checkboxId;
-    checkboxEl.onclick = function () {
-        onStatusChanged(checkboxId, titleId);
+    if (todo.isChecked) {
+        checkboxEl.checked = true;
+
     }
+
+    checkboxEl.onclick = function () {
+        onStatusChanged(checkboxId, titleId, todo.id);
+    }
+
     listEl.appendChild(checkboxEl);
 
     let labelEl = document.createElement("label");
@@ -74,6 +90,9 @@ function createAppendTodo(todo) {
     let titleEl = document.createElement("h4");
     titleEl.textContent = todo.title;
     titleEl.id = titleId;
+    if (todo.isChecked) {
+        titleEl.style.textDecoration = "line-through";
+    }
     labelEl.appendChild(titleEl);
 
 
@@ -109,7 +128,8 @@ function onAdd() {
 
         let newTodo = {
             id: uniqueId,
-            title: userVal
+            title: userVal,
+            isChecked: false
         }
         createAppendTodo(newTodo);
 
@@ -117,5 +137,11 @@ function onAdd() {
         msgEl.textContent = "";
     }
     userInEl.value = "";
+}
+
+function onSaveTodo() {
+    let stringifyTodo = JSON.stringify(todoList);
+    localStorage.setItem("myList", stringifyTodo);
+
 }
 
